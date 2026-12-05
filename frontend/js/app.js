@@ -9,7 +9,7 @@
 {
   /* ---------- 1. Configuración y datos ---------- */
   const ADMIN = 'sjuandasat05@gmail.com';   // único usuario con acceso al inventario
-  const WA_NUMERO = '573005461962';          // número de ejemplo: cámbialo por el real (57 + celular)
+  const WA_NUMERO = '57+3195083256';          // número de ejemplo: cámbialo por el real (57 + celular)
   const MIN_MAYOR = 10;                      // cubetas mínimas para venta por mayor
   const DIAS_MAX_VENTA = 21;                 // después de 21 días el lote no se vende
   const USAR_BASE_DATOS = true;              // true = guarda usuarios y pedidos en MySQL · false = solo en el navegador
@@ -434,7 +434,13 @@
   }
   $('#access').addEventListener('click', e => {
     if (e.target.id === 'btnAcceso') abrirModal('registro');
-    if (e.target.id === 'btnSalir') { db.sesion = null; guardar(); pintarTodo(); location.hash = 'nosotros'; }
+        if (e.target.id === 'btnSalir') {
+      db.sesion = null; guardar();
+      Object.keys(carrito).forEach(k => delete carrito[k]);   // vacía el carrito
+      $('#pedidoMsg').textContent = '';                       // borra el mensaje del último pedido
+      pintarTodo();
+      location.hash = 'nosotros';
+    }
   });
 
   // Resalta en el menú la sección visible
