@@ -14,6 +14,9 @@ export const db = mysql.createPool({
   user: process.env.DB_USER || 'root',
   password: process.env.DB_PASSWORD,
   database: process.env.DB_NAME || 'huevos_jd',
-  waitForConnections: true,
-  connectionLimit: 10
+    waitForConnections: true,
+  connectionLimit: 10,
+  // TiDB Cloud exige conexión segura (SSL). En tu PC, DB_SSL no existe y se conecta normal.
+  ssl: process.env.DB_SSL === 'true' ? { minVersion: 'TLSv1.2', rejectUnauthorized: true } : undefined
 });
+;
