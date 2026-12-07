@@ -7,16 +7,18 @@ import { fileURLToPath } from 'url';
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 dotenv.config({ path: path.join(__dirname, '.env'), quiet: true });
 
+// Quita espacios y saltos de línea que se cuelan al copiar y pegar los datos
+const leer = (nombre, valorPorDefecto) => (process.env[nombre] ?? valorPorDefecto ?? '').trim();
+
 // Conjunto de conexiones a MySQL
 export const db = mysql.createPool({
-  host: process.env.DB_HOST || '127.0.0.1',
-  port: Number(process.env.DB_PORT) || 3306,
-  user: process.env.DB_USER || 'root',
-  password: process.env.DB_PASSWORD,
-  database: process.env.DB_NAME || 'huevos_jd',
-    waitForConnections: true,
+  host: leer('DB_HOST', '127.0.0.1'),
+  port: Number(leer('DB_PORT', '3306')),
+  user: leer('DB_USER', 'root'),
+  password: leer('DB_PASSWORD'),
+  database: leer('DB_NAME', 'huevos_jd'),
+  waitForConnections: true,
   connectionLimit: 10,
   // TiDB Cloud exige conexión segura (SSL). En tu PC, DB_SSL no existe y se conecta normal.
-  ssl: process.env.DB_SSL === 'true' ? { minVersion: 'TLSv1.2', rejectUnauthorized: true } : undefined
+  ssl: leer('DB_SSL') === 'true' ? { minVersion: 'TLSv1.2', rejectUnauthorized: true } : undefined
 });
-;
