@@ -44,10 +44,11 @@ Aplicación web que lleva huevo fresco hasta la puerta de los hogares y panader�
 
 ```
 distribuidora-huevos-jd/
-├── package.json             → arranque del proyecto (npm start)
+├── package.json             → arranque del proyecto (npm start) y dependencias para Vercel
+├── server.js                → punto de entrada para Vercel
 ├── Dockerfile               → imagen de la aplicación
 ├── docker-compose.yml       → arranque con Docker
-├── frontend/
+├── public/                  → página (frontend)
 │   ├── index.html           → estructura de la página
 │   ├── css/styles.css       → diseño y colores
 │   ├── js/app.js            → lógica e interactividad
@@ -64,7 +65,6 @@ distribuidora-huevos-jd/
 │   └── script.sql           → creación de tablas y datos iniciales
 └── docs/
     └── diagramas/           → arquitectura y modelo de base de datos
-```
 
 ---
 

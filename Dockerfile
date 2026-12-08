@@ -10,7 +10,7 @@ RUN npm --prefix backend ci --omit=dev
 
 # 2. Copia el código del servidor y de la página
 COPY backend/ ./backend/
-COPY frontend/ ./frontend/
+COPY public/ ./public/
 
 # 3. Puerto en el que escucha Express
 ENV NODE_ENV=production

@@ -10,7 +10,7 @@ const __dirname = path.dirname(fileURLToPath(import.meta.url));
 
 // 1. Permite recibir datos en formato JSON y muestra la página
 app.use(express.json());
-app.use(express.static(path.join(__dirname, '..', 'frontend')));
+app.use(express.static(path.join(__dirname, '..', 'public'))); // en Vercel la carpeta public/ se sirve sola
 
 // Validaciones básicas
 const reCorreo = /^[^\s@]+@[^\s@]+\.[a-z]{2,}$/i;
@@ -118,16 +118,22 @@ app.post('/api/pedidos', async (req, res) => {
       );
     }
     await conexion.commit();
-    res.json({ ok: true, pedido: { id: pedido.insertId, total } });
 
-    // Envía el correo a la persona que hizo el pedido (si falla, el pedido igual queda guardado)
+    // Envía el correo a la persona que hizo el pedido (si falla, el pedido igual queda guardado).
+    // Se espera (await) antes de responder: en Vercel, lo que queda pendiente después de responder se detiene.
     console.log(`Pedido N.º ${pedido.insertId} guardado. Enviando correo a ${correo}...`);
-    enviarConfirmacionPedido({
-      correo, numero: pedido.insertId, tipo, total, direccion: usuario[0].direccion,
-      lineas: lineas.map(l => ({
-        cubetas: l.cubetas, nombre: nombres[l.producto_id], subtotal: l.cubetas * precios[l.producto_id]
-      }))
-    }).catch(error => console.error('Error al enviar el correo:', error.message));
+    try {
+      await enviarConfirmacionPedido({
+        correo, numero: pedido.insertId, tipo, total, direccion: usuario[0].direccion,
+        lineas: lineas.map(l => ({
+          cubetas: l.cubetas, nombre: nombres[l.producto_id], subtotal: l.cubetas * precios[l.producto_id]
+        }))
+      });
+    } catch (error) {
+      console.error('Error al enviar el correo:', error.message);
+    }
+
+    res.json({ ok: true, pedido: { id: pedido.insertId, total } });
   } catch (error) {
     await conexion.rollback();
     res.status(500).json({ ok: false, mensaje: 'Error al registrar el pedido', error: error.message });
@@ -170,7 +176,11 @@ app.patch('/api/pedidos/:id/estado', async (req, res) => {
   }
 });
 
-// 9. Arranca el servidor
-app.listen(PORT, () => {
-  console.log(`Servidor listo en http://localhost:${PORT}`);
-});
+// 9. Arranca el servidor en tu PC o en Docker (en Vercel no hace falta: Vercel usa el export de abajo)
+if (!process.env.VERCEL) {
+  app.listen(PORT, () => {
+    console.log(`Servidor listo en http://localhost:${PORT}`);
+  });
+}
+
+export default app;
